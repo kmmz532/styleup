@@ -8,10 +8,10 @@ chrome.runtime.onInstalled.addListener(function(details) {
   if (details.reason === 'install') {
     // 新規インストール時
     console.log('StyleUp for WebClass がインストールされました');
-    
+
     // デフォルトテーマを設定
     chrome.storage.sync.set({ 'selectedTheme': 'default' });
-    
+
     // インストール時にオプションページを開く
     chrome.tabs.create({
       url: 'popup.html'
@@ -41,29 +41,31 @@ chrome.action.onClicked.addListener(function() {
 
 // コンテキストメニューの作成
 chrome.runtime.onInstalled.addListener(function() {
-  // 右クリックメニューを追加
-  chrome.contextMenus.create({
-    id: 'styleup-menu',
-    title: 'StyleUp for WebClass',
-    contexts: ['page'],
-    documentUrlPatterns: ['*://ed24lb.osaka-sandai.ac.jp/*']
-  });
-  
-  // サブメニューを追加
-  chrome.contextMenus.create({
-    id: 'toggle-dark-mode',
-    parentId: 'styleup-menu',
-    title: 'ダークモード切替',
-    contexts: ['page'],
-    documentUrlPatterns: ['*://ed24lb.osaka-sandai.ac.jp/*']
-  });
-  
-  chrome.contextMenus.create({
-    id: 'home-page',
-    parentId: 'styleup-menu',
-    title: 'WebClassホームへ',
-    contexts: ['page'],
-    documentUrlPatterns: ['*://ed24lb.osaka-sandai.ac.jp/*']
+  // onInstalled はアップデート時にも呼ばれるため、既存項目を消してから作り直す。
+  // 同じ ID の項目を再作成して duplicate ID エラーになることを防ぐ。
+  chrome.contextMenus.removeAll(function() {
+    chrome.contextMenus.create({
+      id: 'styleup-menu',
+      title: 'StyleUp for WebClass',
+      contexts: ['page'],
+      documentUrlPatterns: ['*://ed24lb.osaka-sandai.ac.jp/*']
+    });
+
+    chrome.contextMenus.create({
+      id: 'toggle-dark-mode',
+      parentId: 'styleup-menu',
+      title: 'ダークモード切替',
+      contexts: ['page'],
+      documentUrlPatterns: ['*://ed24lb.osaka-sandai.ac.jp/*']
+    });
+
+    chrome.contextMenus.create({
+      id: 'home-page',
+      parentId: 'styleup-menu',
+      title: 'WebClassホームへ',
+      contexts: ['page'],
+      documentUrlPatterns: ['*://ed24lb.osaka-sandai.ac.jp/*']
+    });
   });
 });
 
@@ -85,10 +87,10 @@ function toggleDarkMode(tab) {
   chrome.storage.sync.get('selectedTheme', function(data) {
     const currentTheme = data.selectedTheme || 'default';
     const newTheme = currentTheme === 'theme-dark' ? 'default' : 'theme-dark';
-    
+
     // テーマ設定を更新
     chrome.storage.sync.set({ 'selectedTheme': newTheme });
-    
+
     // 現在のタブにメッセージを送信
     chrome.tabs.sendMessage(tab.id, {
       action: 'setTheme',
@@ -103,7 +105,7 @@ function updateExtensionIcon(tabId, url) {
   if (url && url.includes('ed24lb.osaka-sandai.ac.jp')) {
     // WebClassページの場合はアイコンを有効化
     chrome.action.enable(tabId);
-    
+
     // バッジを表示して拡張機能が有効であることを示す
     chrome.action.setBadgeText({
       tabId: tabId,
